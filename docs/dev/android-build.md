@@ -153,3 +153,20 @@ button is replaced by a short note). Native Google sign-in needs your accounts a
 - **Result:** `android/app/build/outputs/apk/debug/app-debug.apk` (about 6 MB, package `app.bentominder`, versionCode 1,
   minSdk 24, compileSdk 36). It is signed with the debug key: fine for your own phone, not for Google Play.
 - **Install:** USB debugging + `adb install -r app-debug.apk`, or copy the APK to the phone and open it (allow "install unknown apps").
+
+## Next PO steps (2026-12-01)
+
+**1. Let the app talk to the hosted functions (PDF import, sync).** In the git-ignored functions env file (the copy of `functions/params.example`)
+set `ALLOWED_ORIGINS=https://mrdrah.github.io,https://localhost`, then redeploy:
+`npx.cmd firebase-tools@15.35.0 deploy --only functions --project bentominder --non-interactive`. No new APK is needed.
+
+**2. Google sign-in on Android (not built yet).** Firebase console > Project settings > Add app > Android, package `app.bentominder`,
+debug SHA-1 `6C:8F:E4:78:E1:D1:28:36:E6:CE:E6:DC:1D:22:29:A8:6B:BE:FA:FD` (public fingerprint of the debug key on this PC; the release key
+needs its own SHA-1 later). Download `google-services.json` into `android/app/` (git-ignored). Then the native sign-in slice can start.
+
+**3. Release signing (when publishing).** Create the key once and keep it and its passwords yourself (losing it means no more updates):
+`keytool -genkeypair -v -keystore bentominder-release.jks -alias bentominder -keyalg RSA -keysize 2048 -validity 10000`
+(run in a folder outside the repo). Put `storeFile`, `storePassword`, `keyAlias`, `keyPassword` in the git-ignored `android/keystore.properties`;
+`android/app/build.gradle` then signs `assembleRelease`/`bundleRelease` automatically. Never send the passwords to the assistant.
+
+Done in the same slice: launcher icon and splash use the logo (`design/logo/`, `tools/svg-to-avd.mjs`), Android 7.x icon via `mipmap-anydpi`.
