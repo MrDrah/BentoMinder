@@ -64,13 +64,16 @@ describe('US-E8-01 Japanese by default, one-tap English', () => {
 
   it('US-E8-01/AC2 the toggle is in the calendar app bar and switches everything to EN without reload', async () => {
     const user = userEvent.setup();
-    await renderApp();
+    const storage = seeded();
+    await renderApp(storage);
     const toggle = within(screen.getByTestId('appbar-lang')).getByRole('radiogroup', { name: '表示言語' });
     await user.click(within(toggle).getByTestId('lang-toggle-en'));
     // <html lang> is set in an effect after the language is saved: wait for it (slow CI machines).
     await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'), { timeout: 5000 });
     expect(screen.getByTestId('cal-title')).toHaveTextContent('November 2026');
     expect(screen.getByRole('radiogroup', { name: 'Display language' })).toBeInTheDocument();
+    // The next change is only safe once the first one is saved (the save compares with the stored copy).
+    await vi.waitFor(() => expect(storage.data.get('bentominder.state')).toContain('"language":"en"'), { timeout: 5000 });
     await user.click(screen.getByTestId('lang-toggle-ja'));
     await vi.waitFor(() => expect(document.documentElement.lang).toBe('ja'), { timeout: 5000 });
   });

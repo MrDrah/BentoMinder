@@ -140,6 +140,8 @@ describe('US-E15-06/AC1 and AC10 the engine starts after the local copy loads an
   it('US-E15-05/AC7 a store the engine applied from the family is shown (the app state follows the saved copy)', async () => {
     const { stub, apply } = stubController();
     await renderProbe(stub);
+    // The state is ready once the probe shows the local copy (slow machines: wait instead of reading at once).
+    await vi.waitFor(() => expect((current().state as { store?: BentoMinderStore }).store).toBeDefined(), { timeout: 5000 });
     const store = (current().state as { store: BentoMinderStore }).store;
     expect(screen.getByTestId('screen-probe').textContent).toBe('on:local-only:ja');
     act(() => apply({ ...store, settings: { ...store.settings, language: 'en' } }));
