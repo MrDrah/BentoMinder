@@ -3,6 +3,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createWebNotifications } from '../../../src/adapters/web/notifications.ts';
 import { en } from '../../../src/i18n/en.ts';
 import { ja } from '../../../src/i18n/ja.ts';
 import type { BentoMinderStore } from '../../../src/domain/schema/index.ts';
@@ -414,5 +415,26 @@ describe('M3-D03 an empty allergen container is not rendered', () => {
   it('US-E6-04/AC1 a recipe with allergens still shows its allergen lines', async () => {
     await renderApp({ store: november(), now: jst('2026-11-02 10:00'), hash: `#/recipe/${HIMAWARI}` });
     expect(await screen.findByTestId('recipe-allergens')).not.toBeEmptyDOMElement();
+  });
+});
+
+describe('US-E12-03 permission request once a reminder is on', () => {
+  it('US-E12-03/AC4 the system permission is asked once when a profile exists and a reminder is on', async () => {
+    const base = createWebNotifications();
+    const requestPermission = vi.fn(() => Promise.resolve('granted' as const));
+    const notifications = { ...base, permission: () => Promise.resolve('prompt' as const), requestPermission };
+    await renderApp({ store: november(), now: jst('2026-11-03 17:30'), services: { notifications } });
+    await waitFor(() => expect(requestPermission).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it('US-E12-03/AC4 nothing is asked when the platform needs no permission (web)', async () => {
+    const base = createWebNotifications();
+    const requestPermission = vi.fn(() => Promise.resolve('granted' as const));
+    const notifications = { ...base, permission: () => Promise.resolve('not-needed' as const), requestPermission };
+    await renderApp({ store: november(), now: jst('2026-11-03 17:30'), services: { notifications } });
+    await screen.findByTestId('reminder-day-before-2026-11-04');
+    expect(requestPermission).not.toHaveBeenCalled();
   });
 });

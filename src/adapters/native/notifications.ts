@@ -26,6 +26,10 @@ export interface NativeNotifications extends WebNotifications {
   status(): { permission: NotificationPermission; exactAllowed: boolean; inexactFallback: boolean };
   /** Resolves when every queued native call has finished (tests, and the UI before it reads `status`). */
   idle(): Promise<void>;
+  /** Opens the system screen where the parent allows exact alarms; the state is re-read when the app returns. */
+  openExactAlarmSettings(): Promise<void>;
+  /** Schedules one system notification a few seconds from now so the parent can see that delivery works. 'no-permission' when not allowed. */
+  sendTest(text: { title: string; body: string }): Promise<'scheduled' | 'no-permission'>;
 }
 
 export interface NativeNotificationsDeps {
@@ -213,5 +217,30 @@ export function createNativeNotifications(deps: NativeNotificationsDeps): Native
     refresh: () => enqueue(reconcile),
     status: () => ({ permission, exactAllowed, inexactFallback }),
     idle: () => queue,
+    openExactAlarmSettings: () => enqueue(async () => void (await ln.changeExactNotificationSetting())),
+    async sendTest(text) {
+      let result: 'scheduled' | 'no-permission' = 'no-permission';
+      await enqueue(async () => {
+        await readStatus();
+        if (permission !== 'granted') return;
+        await ensureChannel();
+        // No `key`/`hash` in the extra: the reconcile treats it as not ours and leaves it alone.
+        await ln.schedule({
+          notifications: [
+            {
+              id: 2_000_000_001,
+              title: text.title,
+              body: text.body.split('\n')[0] ?? '',
+              schedule: { at: new Date(deps.now() + 5_000), allowWhileIdle: true },
+              channelId: REMINDER_CHANNEL_ID,
+              isExactNotification: exactAllowed,
+              extra: { route: '#/settings' },
+            },
+          ],
+        });
+        result = 'scheduled';
+      });
+      return result;
+    },
   };
 }

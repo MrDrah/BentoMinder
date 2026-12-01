@@ -4,7 +4,7 @@
 >
 > **To the product owner:** on a new device, **clone** the repo (a downloaded zip has no history and can't push), open it in Claude Code and say: *"Read CATCH-UP.md and catch up."*
 
-Last updated: 2026-11-10 (E14 hosted AI proxy live; E15 cloud sync + shared family space built and QA-fixed, not yet deployed or pushed; JS budget 445 KB) · Repo: origin = github.com/MrDrah/BentoMinder (public; PO authorized pushing 2026-10-31; first push done) · Live: none · Framework: app-boilerplate v0.5.0
+Last updated: 2026-12-01 (Android debug APK built and running on the PO's phone: reminders verified, app logo added; Google sign-in on Android and the PDF import via https://localhost still open) · Repo: origin = github.com/MrDrah/BentoMinder (public; PO authorized pushing 2026-10-31; first push done) · Live: none · Framework: app-boilerplate v0.5.0
 
 ---
 
@@ -19,6 +19,7 @@ Roles and briefs: `CLAUDE.md` §1 and `.claude/agents/`. Rules and decisions: `d
 
 > ⚠️ **WARNING for parallel agents (2026-11-12).** Local `main` in `C:ProjectsBentoMinder` has an unpushed commit `c2e16f9` whose `src/ui/calendar/CalendarGrid.tsx` is **truncated** (the file ends mid-tag after `<CellName … />`), so that checkout does not build. It also swept in an unrelated tile-fix edit to `global.css` / `family.css`. Do not push that `main` as is: finish the tap-shake work, restore the end of `DayCell`, run `tsc` and the gate first. The uniform-row and stable-app-bar fix is on branch `fix/uniform-tiles-stable-appbar` (PR to `main`): rows no longer use `.is-compact`, so rebase any calendar.css / CalendarGrid.tsx edits onto it and expect small conflicts there.
 
+| Android on a real phone (2026-12-01) | Debug APK installed (USB). Reminder fix: system permission asked once a reminder is on, Settings shows permission/exact-alarm status + 5 s test notification (US-E12-03/AC4-AC6); PO confirmed reminders arrive. Logo: child-drawn bento (`design/logo/`, `tools/svg-to-avd.mjs` makes the Android icons; favicon in `public/`). Open: native Google sign-in (needs Firebase Android app, SHA-1, google-services.json), PO adds `https://localhost` to ALLOWED_ORIGINS + redeploys functions (PDF import and sync blocked by CORS until then), PNG icons for Android 7, splash, release signing | `docs/dev/android-build.md`, `src/adapters/native/` |
 | Android port A0/A1 (2026-11-17) | Capacitor project `android/`, native adapters (notifications, Preferences, share, file export), build guide `docs/dev/android-build.md`. Next: PO installs Android Studio, builds debug APK, A2 device checklist; native Google sign-in needs Firebase Android app + google-services.json | `capacitor.config.ts`, `src/adapters/native/` |
 | Illustrations + 30 recipes (2026-11-13) | US-E17-01 child-drawn dish-type SVG art (18 types, lazy chunk, `dishType` on every recipe); library 92 -> 122 recipes (batch-i, overlap 122 PASS, verifier 3/3 PASS); budgets: JS 458 KB (library now a lazy chunk, 199.5 KB), library data 250 KB. Open: independent QA of illustrations not yet run, logo in the same style | `design/illustrations.md`, `data/_research/batch-i.json` |
 ### Done ✅

@@ -2434,6 +2434,21 @@ Scenario: AC2 (v1) Rescheduled and cancelled with decisions
 
 Scenario: AC3 (v1) No duplicates
   Then the pending list never holds two notifications for the same key
+
+Scenario: AC4 (PO 2026-12-01) Permission is asked once a reminder is on
+  Given the app runs on Android, a profile exists, a reminder is on and the system permission has not been asked
+  When the app opens
+  Then the system notification permission is requested once (not only when a switch is toggled)
+
+Scenario: AC5 (PO 2026-12-01) Delivery status and test notification in Settings
+  Given the app runs on Android
+  Then Settings shows whether notifications are allowed and whether exact alarms are allowed, with a button that opens the system alarm settings when they are not
+  And when permission is granted, a test button schedules one system notification about 5 seconds later
+
+Scenario: AC6 (PO 2026-12-01) The reminder time is the parent's choice
+  Given the day-before reminder is on
+  When the parent picks another time in Settings (15-minute steps)
+  Then the pending system notifications are rescheduled to that time (same rule as US-E7-04)
 ```
 
 ### US-E12-04 (v1) Permissions and device changes · S · S

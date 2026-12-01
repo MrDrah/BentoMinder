@@ -11,6 +11,10 @@ const config: CapacitorConfig = {
     // The WebView page origin becomes https://localhost (add it to the hosted function's ALLOWED_ORIGINS).
     androidScheme: 'https',
   },
+  plugins: {
+    // The notification's status-bar icon: the white bento silhouette (design/logo/notification.svg), tinted with the logo blue.
+    LocalNotifications: { smallIcon: 'ic_stat_bento', iconColor: '#4F7AB3' },
+  },
 };
 
 export default config;

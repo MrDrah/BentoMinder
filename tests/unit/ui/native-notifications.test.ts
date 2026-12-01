@@ -276,3 +276,28 @@ describe('US-E12-01 notification text', () => {
     expect(empty.body).toBe('来週の献立がまだありません');
   });
 });
+
+describe('US-E12-03 delivery status and test notification', () => {
+  it('US-E12-03/AC5 a test notification is scheduled about 5 s ahead on the reminders channel and is not treated as a planned reminder', async () => {
+    const { ln, n } = setup();
+    expect(await n.sendTest({ title: 'BentoMinder', body: 'test' })).toBe('scheduled');
+    const sent = [...ln.pending.values()];
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.schedule.at.getTime()).toBe(NOW + 5000);
+    expect(sent[0]?.channelId).toBe('reminders');
+    await n.refresh(); // the reconcile leaves a notification that is not a planned reminder alone
+    expect(ln.pending.size).toBe(1);
+  });
+
+  it('US-E12-03/AC5 without permission nothing is scheduled', async () => {
+    const { ln, n } = setup({ permission: 'prompt' });
+    expect(await n.sendTest({ title: 'a', body: 'b' })).toBe('no-permission');
+    expect(ln.pending.size).toBe(0);
+  });
+
+  it('US-E12-03/AC5 the alarm settings button asks the system screen to open', async () => {
+    const { ln, n } = setup();
+    await n.openExactAlarmSettings();
+    expect(ln.calls).toContain('changeExact');
+  });
+});

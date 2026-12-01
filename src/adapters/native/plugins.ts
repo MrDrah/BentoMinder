@@ -34,6 +34,8 @@ export interface LocalNotificationsPlugin {
   checkPermissions(): Promise<{ display: PermissionState }>;
   requestPermissions(): Promise<{ display: PermissionState }>;
   checkExactNotificationSetting(): Promise<{ exact_alarm: PermissionState }>;
+  /** Opens the system "Alarms & reminders" screen for this app (Android 12+). */
+  changeExactNotificationSetting(): Promise<{ exact_alarm: PermissionState }>;
   addListener(event: 'localNotificationActionPerformed', listener: (event: ActionPerformedEvent) => void): Promise<ListenerHandle>;
 }
 

@@ -71,6 +71,17 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
     notifications.setTextRenderer?.((job) => renderNotificationText(job, t, language));
   }, [notifications, language]);
 
+  // Native: reminders are on by default, so the system permission is asked once a profile exists and a reminder
+  // is on (it used to be asked only when a switch was toggled, so a default install never received anything).
+  // The web adapter answers 'not-needed'; a refusal is remembered by the system and the in-app reminders go on.
+  const asked = useRef(false);
+  const anyOn = store.settings.reminders.weekly.enabled || store.settings.reminders.dayBefore.enabled;
+  useEffect(() => {
+    if (asked.current || store.profile === null || !anyOn) return;
+    asked.current = true;
+    void notifications.permission().then((p) => (p === 'prompt' ? notifications.requestPermission() : undefined));
+  }, [notifications, store.profile, anyOn]);
+
   useEffect(() => {
     // Whether a planned recipe exists and which allergens it has are read from the library: wait until it is loaded.
     if (!libraryReady) return;

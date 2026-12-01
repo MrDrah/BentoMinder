@@ -1,6 +1,7 @@
 // Settings, reminders section (design/components.md §9, §9.1; US-E7-04, US-E7-06/AC1, US-E7-07/AC2):
 // a switch and a 15-minute time per reminder, the weekly day, and the always-visible web limit.
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
+import type { NativeNotifications } from '../../adapters/native/notifications.ts';
 import { deviceIsTokyo } from '../../adapters/web/notifications.ts';
 import { HOURS, MINUTES, splitTime, type ReminderSettingsPatch } from '../../domain/reminders/index.ts';
 import type { MessageKey } from '../../i18n/index.ts';
@@ -39,8 +40,65 @@ function TimePicker({ id, time, disabled, onChange }: { id: string; time: string
   );
 }
 
-export function ReminderSettings({ onChange }: { onChange: (patch: ReminderSettingsPatch) => void }) {
+const isNative = (n: object): n is NativeNotifications => typeof (n as Partial<NativeNotifications>).sendTest === 'function';
+
+/** Android only: the system permission, the exact-alarm state and a test button, so the parent can see that reminders will arrive. */
+function NativeStatus({ notifications }: { notifications: NativeNotifications }) {
   const { t } = useApp();
+  const [status, setStatus] = useState(() => notifications.status());
+  const [note, setNote] = useState<string | null>(null);
+  const reread = async () => {
+    await notifications.refresh();
+    setStatus(notifications.status());
+  };
+  useEffect(() => {
+    void reread();
+    return notifications.onResume(() => void reread());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notifications]);
+  const { permission, exactAllowed } = status;
+  return (
+    <div className="native-status" data-testid="settings-native-status">
+      <p className="switch-row__value" data-testid="native-permission">
+        {t(permission === 'granted' ? 'settings.native.allowed' : permission === 'denied' ? 'settings.native.denied' : 'settings.native.ask')}
+      </p>
+      {permission === 'prompt' && (
+        <button type="button" className="btn btn--secondary" data-testid="native-allow" onClick={() => void notifications.requestPermission().then(reread)}>
+          {t('settings.native.askButton')}
+        </button>
+      )}
+      {permission === 'granted' && (
+        <>
+          <p className="switch-row__value" data-testid="native-exact">
+            {t(exactAllowed ? 'settings.native.exactOk' : 'settings.native.exactOff')}
+          </p>
+          {!exactAllowed && (
+            <button type="button" className="btn btn--secondary" data-testid="native-exact-open" onClick={() => void notifications.openExactAlarmSettings()}>
+              {t('settings.native.exactButton')}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn--secondary"
+            data-testid="native-test"
+            onClick={() => void notifications.sendTest({ title: t('notify.test.title'), body: t('notify.test.body') }).then((r) => setNote(t(r === 'scheduled' ? 'settings.native.testSent' : 'settings.native.testDenied')))}
+          >
+            {t('settings.native.testButton')}
+          </button>
+          {note !== null && (
+            <p className="field__hint" role="status" data-testid="native-test-note">
+              {note}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function ReminderSettings({ onChange }: { onChange: (patch: ReminderSettingsPatch) => void }) {
+  const { t, services } = useApp();
+  const native = isNative(services.notifications) ? services.notifications : null;
   const { weekly, dayBefore } = useStore().settings.reminders;
   const weeklyLabel = useId();
   const dayBeforeLabel = useId();
@@ -97,9 +155,13 @@ export function ReminderSettings({ onChange }: { onChange: (patch: ReminderSetti
       <TimePicker id="day-before" time={dayBefore.time} disabled={!dayBefore.enabled} onChange={(time) => onChange({ dayBefore: { time } })} />
       <p className="field__hint">{t('settings.dayBefore.hint')}</p>
 
-      <Banner variant="info" testId="settings-web-limit" live={false}>
-        <p className="banner__body">{t('settings.webLimit')}</p>
-      </Banner>
+      {native === null ? (
+        <Banner variant="info" testId="settings-web-limit" live={false}>
+          <p className="banner__body">{t('settings.webLimit')}</p>
+        </Banner>
+      ) : (
+        <NativeStatus notifications={native} />
+      )}
     </section>
   );
 }

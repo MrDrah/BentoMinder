@@ -68,6 +68,10 @@ export function fakeLocalNotifications(): FakeLocalNotifications {
       return Promise.resolve({ display: f.permission });
     },
     checkExactNotificationSetting: () => Promise.resolve({ exact_alarm: f.exact }),
+    changeExactNotificationSetting: () => {
+      f.calls.push('changeExact');
+      return Promise.resolve({ exact_alarm: f.exact });
+    },
     addListener: (_event, listener) => {
       tapListener = listener;
       return Promise.resolve({ remove: () => Promise.resolve() });
