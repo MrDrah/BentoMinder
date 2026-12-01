@@ -112,7 +112,14 @@ describe('US-E11-02 simulate time and trigger reminders', () => {
     await openPanel(user);
     await setClock(user, '2026-11-03T12:00');
     await waitFor(() => expect(screen.getByTestId('debug-clock-status')).toHaveTextContent('12:00'));
-    const before = JSON.stringify(app.stored().reminderLog);
+    // The clock change itself may still be writing the missed weekly reminder to the log (slow on CI): let the log settle, then compare.
+    let before = JSON.stringify(app.stored().reminderLog);
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const now = JSON.stringify(app.stored().reminderLog);
+      if (now === before) break;
+      before = now;
+    }
     await user.click(screen.getByTestId('debug-trigger-day-before'));
     const first = await screen.findByTestId('debug-triggered');
     expect(first).toHaveAttribute('data-debug-key', 'day-before:2026-11-04');
