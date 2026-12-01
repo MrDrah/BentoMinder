@@ -67,11 +67,12 @@ describe('US-E8-01 Japanese by default, one-tap English', () => {
     await renderApp();
     const toggle = within(screen.getByTestId('appbar-lang')).getByRole('radiogroup', { name: '表示言語' });
     await user.click(within(toggle).getByTestId('lang-toggle-en'));
-    expect(document.documentElement.lang).toBe('en');
+    // <html lang> is set in an effect after the language is saved: wait for it (slow CI machines).
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
     expect(screen.getByTestId('cal-title')).toHaveTextContent('November 2026');
     expect(screen.getByRole('radiogroup', { name: 'Display language' })).toBeInTheDocument();
     await user.click(screen.getByTestId('lang-toggle-ja'));
-    expect(document.documentElement.lang).toBe('ja');
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('ja'));
   });
 
   it('US-E8-01/AC2 the toggle is reachable on other screens and supports arrow keys', async () => {
@@ -80,7 +81,7 @@ describe('US-E8-01 Japanese by default, one-tap English', () => {
     expect(screen.getByTestId('topbar-title')).toHaveTextContent('設定');
     screen.getByTestId('lang-toggle-ja').focus();
     await user.keyboard('{ArrowRight}');
-    expect(document.documentElement.lang).toBe('en');
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
     expect(screen.getByTestId('lang-toggle-en')).toHaveFocus();
     expect(screen.getByTestId('topbar-title')).toHaveTextContent('Settings');
   });
