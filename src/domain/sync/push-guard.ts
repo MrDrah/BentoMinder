@@ -67,6 +67,7 @@ export function withPushGuard(inner: SyncPort, nowMs: () => number): GuardedPort
     leave: () => inner.leave(),
     removeMember: (uid) => inner.removeMember(uid),
     deleteFamily: () => inner.deleteFamily(),
+    deleteAccount: (c) => inner.deleteAccount(c),
     ackMembershipEnd: () => inner.ackMembershipEnd(),
     pull: (cursor) => inner.pull(cursor),
     push: async (envelopes) => {

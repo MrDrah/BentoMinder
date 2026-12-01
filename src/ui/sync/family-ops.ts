@@ -8,6 +8,7 @@ import { storeKeysFor } from '../../domain/storage/keys.ts';
 import { StoreConflictError, type Repository } from '../../domain/storage/repository.ts';
 import { toJstTimestamp, type Instant } from '../../domain/time/jst.ts';
 import { adoptFamilyData, familyHasData, hasData, planFirstSync, safetyCopyExpired, type AdoptionChoice } from '../../domain/sync/adoption.ts';
+import { DELETE_CONFIRMATION } from '../../domain/sync/config.ts';
 import { endMembership, startMembership } from '../../domain/sync/membership.ts';
 import { joinUnsettled, questionOpen, safetyCopyKey, serializeSyncMeta, syncMetaKey, type SyncMeta } from '../../domain/sync/meta.ts';
 import type { OwnerScope } from '../../domain/sync/owner-scope.ts';
@@ -47,6 +48,8 @@ export interface FamilyOps {
   leave(lastMember: boolean): Promise<void>;
   removeMember(uid: string): Promise<void>;
   deleteFamily(): Promise<void>;
+  /** US-E13-10: the cloud side of 「アカウントを削除」. The device is wiped by the caller, only after this succeeds. */
+  deleteAccount(): Promise<void>;
   /** The parent saw "removed" / "family deleted": the device keeps its data as stand-alone (contract 14.7). */
   acknowledgeEnded(): Promise<void>;
   /** The parent deleted the backup copy of the data this device had before it joined (US-E15-04/AC5). */
@@ -429,6 +432,10 @@ export function createFamilyOps(ctx: FamilyOpsContext): FamilyOps {
     async deleteFamily() {
       await cloudStep(() => port.deleteFamily());
       await endLocal();
+    },
+
+    async deleteAccount() {
+      await cloudStep(() => port.deleteAccount(DELETE_CONFIRMATION));
     },
 
     async acknowledgeEnded() {

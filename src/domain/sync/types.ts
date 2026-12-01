@@ -122,6 +122,8 @@ export interface SyncPort {
   leave(): Promise<void>;
   removeMember(uid: string): Promise<void>;
   deleteFamily(): Promise<void>;
+  /** US-E13-10: deletes the family data (last member) or leaves the family, then the per-account records and the sign-in account. Repeatable. */
+  deleteAccount(confirmation: string): Promise<void>;
   ackMembershipEnd(): Promise<void>;
   push(envelopes: readonly Envelope[]): Promise<PushResult[]>;
   pull(cursor: number): Promise<PullResult>;

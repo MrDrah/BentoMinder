@@ -1,6 +1,7 @@
 // ADR 016 slice C: the HTTP SyncPort adapter. Maps the wire operations of the `sync` function (slice-b-wire.md) to the
 // SyncPort and every refusal to a SyncPortError. The ID token goes only to the sync base, in the Authorization header,
 // never in an address; a signed-out app makes no request at all; a 401 UNAUTHENTICATED reply gets one forced-refresh retry.
+import { DELETE_CONFIRMATION } from '../../domain/sync/config.ts';
 import { validateStoredEnvelope } from '../../domain/sync/envelope.ts';
 import {
   SyncPortError,
@@ -16,8 +17,8 @@ import {
 } from '../../domain/sync/types.ts';
 import type { IdTokenSupplier } from './proxy-fetch.ts';
 
-/** What the family delete confirmation must say (wire contract). */
-export const DELETE_CONFIRMATION = '削除する';
+/** What the family and account delete confirmation must say (wire contract). */
+export { DELETE_CONFIRMATION };
 
 export interface HttpSyncOptions {
   /** The https base, no trailing slash (`parseSyncBase`). */
@@ -233,6 +234,9 @@ export function createHttpSyncPort(options: HttpSyncOptions): HttpSyncPort {
     },
     async deleteFamily() {
       await call('family.delete', { confirmation: DELETE_CONFIRMATION });
+    },
+    async deleteAccount(confirmation: string) {
+      await call('account.delete', { confirmation });
     },
     async ackMembershipEnd() {
       await call('membership.ack');
