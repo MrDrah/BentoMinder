@@ -1,6 +1,6 @@
-// Converts the logo SVGs in design/logo/ (paths and circles only) to Android VectorDrawables.
-// Usage: node tools/svg-to-avd.mjs   (writes android/app/src/main/res/drawable/ic_launcher_foreground.xml,
-// ic_launcher_monochrome.xml, ic_stat_bento.xml and the adaptive-icon wrappers). Run again after editing the SVGs.
+// Converts design/logo/notification.svg (paths and circles only) to the notification status-bar icon (VectorDrawable).
+// The launcher icon and splash are PNGs made by tools/rasterize-logo.mjs: the vector launcher icon did not load on the PO's phone.
+// Usage: node tools/svg-to-avd.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const attr = (tag, name) => (new RegExp(`[ \t]${name}="([^"]*)"`).exec(tag) ?? [])[1];
@@ -47,14 +47,11 @@ function vector({ size, viewport, shapes: list, tint, offset = 0, scale = 1 }) {
 }
 
 const res = 'android/app/src/main/res';
-const fg = shapes(readFileSync('design/logo/icon-foreground.svg', 'utf8'));
 const mono = shapes(readFileSync('design/logo/notification.svg', 'utf8'));
-writeFileSync(`${res}/drawable/ic_launcher_foreground.xml`, vector({ size: 108, viewport: 1024, shapes: fg }));
-// Themed (monochrome) icon: the silhouette inside the 66 % safe zone of the 108 dp canvas.
-writeFileSync(`${res}/drawable/ic_launcher_monochrome.xml`, vector({ size: 108, viewport: 156, shapes: mono, tint: '#FFFFFFFF', offset: 30 }));
 writeFileSync(`${res}/drawable/ic_stat_bento.xml`, vector({ size: 24, viewport: 96, shapes: mono, tint: '#FFFFFFFF' }));
-writeFileSync(`${res}/values/ic_launcher_background.xml`, `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#F5D6A8</color>\n</resources>\n`);
-const adaptive = () => `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>\n</adaptive-icon>\n`;
-writeFileSync(`${res}/mipmap-anydpi-v26/ic_launcher.xml`, adaptive());
-writeFileSync(`${res}/mipmap-anydpi-v26/ic_launcher_round.xml`, adaptive());
+writeFileSync(`${res}/values/ic_launcher_background.xml`, `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#F5D6A8</color>
+</resources>
+`);
 console.log('written');
