@@ -346,3 +346,5 @@
 {"v":1,"at":"2026-12-01T01:13:50.598Z","type":"product-decision","summary":"Reminder fix: ask Android notification permission once a reminder is on; Settings status, exact-alarm button, test notification; Google sign-in deferred"}
 {"v":1,"at":"2026-12-01T02:41:35.918Z","type":"product-decision","summary":"App logo: child-drawn bento box; adaptive launcher icon, notification icon, favicon generated from design/logo SVGs"}
 {"v":1,"at":"2026-12-01T06:51:22.697Z","type":"verification","summary":"Native Google sign-in verified on the PO Android phone","outcome":"success"}
+{"v":1,"at":"2026-12-01T06:59:56.379Z","type":"verification","summary":"PO confirmed PDF import and family sync work from the Android app after ALLOWED_ORIGINS update","outcome":"success"}
+{"v":1,"at":"2026-12-01T07:01:20.912Z","type":"product-decision","summary":"PO confirmed Android application id app.bentominder"}
