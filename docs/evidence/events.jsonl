@@ -348,3 +348,5 @@
 {"v":1,"at":"2026-12-01T06:51:22.697Z","type":"verification","summary":"Native Google sign-in verified on the PO Android phone","outcome":"success"}
 {"v":1,"at":"2026-12-01T06:59:56.379Z","type":"verification","summary":"PO confirmed PDF import and family sync work from the Android app after ALLOWED_ORIGINS update","outcome":"success"}
 {"v":1,"at":"2026-12-01T07:01:20.912Z","type":"product-decision","summary":"PO confirmed Android application id app.bentominder"}
+{"v":1,"at":"2026-12-01T07:56:34.504Z","type":"product-decision","summary":"Delete my account slice approved: US-E13-10, server-side account.delete op, typed confirmation, web deletion page"}
+{"v":1,"at":"2026-12-01T07:56:34.665Z","by":"orchestrator","type":"task-start","task":"account-delete-a","summary":"Task account-delete-a dispatched (6 allowed globs)"}

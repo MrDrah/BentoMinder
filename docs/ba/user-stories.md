@@ -102,7 +102,7 @@ Counts are active ACs (retired ACs are kept as comments and not counted). `(v1)`
 | E10 Data | US-E10-01 … 05 | 5 | 18 | MVP |
 | E11 Debug panel | US-E11-01 … 03 | 3 | 8 | MVP (development builds only) |
 | E12 Android | US-E12-01 … 04 | 4 | 9 (8) | MVP: US-E12-01 only; US-E12-02 … 04 are v1 |
-| E13 Accounts and sign-in | US-E13-01 … 09 | 9 | 44 (44 v1) | v1 slice 1 (web, Google only) |
+| E13 Accounts and sign-in | US-E13-01 … 10 | 10 | 53 (53 v1) | v1 slice 1 (web, Google only) |
 | NF Non-functional | US-NF-01 … 05 | 5 | 15 | MVP |
 | **Total** | | **80** | **367 (49 v1)** | |
 
@@ -3727,4 +3727,46 @@ Scenario: AC4 No native Google setup means no Google button
 
 Scenario: AC5 The allow-list and e-mail confirmation rules are unchanged
   Then a Google account is subject to the same account allow-list as on the web (ADR 014)
+```
+
+### US-E13-10 Delete my account · M · M
+As a parent I want to delete my BentoMinder account and its online data from inside the app so that I stay in control of my family's information (and so that the app meets Google Play's account-deletion rule).
+
+```gherkin
+Scenario: AC1 Where it is and what it says
+  Given the parent is signed in
+  When Settings is open
+  Then the account card has a 「アカウントを削除」 button that opens a dialog stating plainly what is deleted: the sign-in account, the family's online data when the parent is the last member (otherwise only the parent leaves and the other member keeps the shared data), the reminders and the data on this device
+
+Scenario: AC2 Typed confirmation
+  Then the delete button in the dialog stays disabled until the parent types 「削除する」 (same word as deleting the family's online data), and Cancel closes the dialog and changes nothing
+
+Scenario: AC3 Last member
+  Given the parent is the only member of a family
+  When the parent confirms
+  Then the family's online data is deleted (US-E15-08), the account's counters and index records are deleted, and the sign-in account is deleted
+
+Scenario: AC4 Not the last member
+  Given the family has a second member
+  When the parent confirms
+  Then the parent leaves the family (the other member keeps the family and its data, as in US-E15-08 leave), then the parent's own records and the sign-in account are deleted
+
+Scenario: AC5 No family or no sync
+  Given the parent has no family (or sync is not set up)
+  When the parent confirms
+  Then the sign-in account and its per-account records are deleted
+
+Scenario: AC6 The device is cleaned
+  When the deletion succeeded
+  Then this device's data for that account, the reminders and the session are removed and the login screen opens; the account cannot be signed in to again
+
+Scenario: AC7 Failure leaves nothing half-done in a way the parent cannot repeat
+  When the server or the network fails
+  Then the dialog shows the plain error 「削除できませんでした。もう一度お試しください。」, nothing on the device is removed, and trying again completes the deletion (the server operation is repeatable)
+
+Scenario: AC8 Safe by construction
+  Then the server deletes only the caller's own account (the uid comes from the verified token, never the request), requires the typed confirmation text in the request, refuses a request without a valid token, and logs no e-mail or name
+
+Scenario: AC9 A web page for requests from outside the app
+  Then a public page on the app's site explains how to delete the account in the app and how to ask for deletion by e-mail, in Japanese and English (the URL goes into the Play Data safety form)
 ```
