@@ -58,6 +58,9 @@ class HandlerPort implements SyncPort {
   async deleteFamily() {
     await this.call('family.delete', { confirmation: '削除する' });
   }
+  async deleteAccount(confirmation: string) {
+    await this.call('account.delete', { confirmation });
+  }
   async ackMembershipEnd() {
     await this.call('membership.ack');
   }

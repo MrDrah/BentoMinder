@@ -37,6 +37,7 @@ function world(): World {
       verifier: async () => null,
       allowedOrigins: [ORIGIN],
       log: () => undefined,
+      deleteAuthUser: async () => undefined,
     }),
   };
   return { rig, requests: [] };

@@ -68,11 +68,11 @@ describe('US-E8-01 Japanese by default, one-tap English', () => {
     const toggle = within(screen.getByTestId('appbar-lang')).getByRole('radiogroup', { name: '表示言語' });
     await user.click(within(toggle).getByTestId('lang-toggle-en'));
     // <html lang> is set in an effect after the language is saved: wait for it (slow CI machines).
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'), { timeout: 5000 });
     expect(screen.getByTestId('cal-title')).toHaveTextContent('November 2026');
     expect(screen.getByRole('radiogroup', { name: 'Display language' })).toBeInTheDocument();
     await user.click(screen.getByTestId('lang-toggle-ja'));
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe('ja'));
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('ja'), { timeout: 5000 });
   });
 
   it('US-E8-01/AC2 the toggle is reachable on other screens and supports arrow keys', async () => {
@@ -81,7 +81,7 @@ describe('US-E8-01 Japanese by default, one-tap English', () => {
     expect(screen.getByTestId('topbar-title')).toHaveTextContent('設定');
     screen.getByTestId('lang-toggle-ja').focus();
     await user.keyboard('{ArrowRight}');
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'), { timeout: 5000 });
     expect(screen.getByTestId('lang-toggle-en')).toHaveFocus();
     expect(screen.getByTestId('topbar-title')).toHaveTextContent('Settings');
   });
@@ -96,7 +96,7 @@ describe('US-E8-01 Japanese by default, one-tap English', () => {
     document.documentElement.lang = 'ja';
     await renderApp(storage);
     // <html lang> is set in an effect after the render that shows the calendar; wait for it.
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'), { timeout: 5000 });
     expect(screen.getByTestId('cal-title')).toHaveTextContent('November 2026');
   });
 });
