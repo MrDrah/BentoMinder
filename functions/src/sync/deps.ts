@@ -18,6 +18,7 @@ export interface SyncPorts {
   nowMs(): number;
   random(bytes: number): Uint8Array;
   log(message: string): void;
+  deleteAuthUser(uid: string): Promise<void>;
 }
 
 export function buildSyncDeps(config: SyncHostedConfig, ports: SyncPorts): SyncDeps {
@@ -30,5 +31,6 @@ export function buildSyncDeps(config: SyncHostedConfig, ports: SyncPorts): SyncD
     verifier: ports.verifier,
     allowedOrigins: parseOrigins(config.allowedOrigins ?? DEFAULT_ORIGINS),
     log: ports.log,
+    deleteAuthUser: ports.deleteAuthUser,
   };
 }

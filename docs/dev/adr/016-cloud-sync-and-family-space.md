@@ -205,3 +205,8 @@ Two members stop being enough (rules of equality and the `maxMembers` field alre
 - After `family.delete` the deleter's own account marker is removed (`membership.get` returns `none`); the other member sees `membership-ended(family-deleted)`; an unfinished delete reports `deleting` so the client can retry.
 - Creating a family needs the allow-list; joining by invite is open to any signed-in account (the code is the secret).
 - Extra stored fields: `memberCount` on the family, numeric `deletedAtMs` on tombstones, used invites keep a code-less document, member documents store the verified e-mail (Q5, easy to drop).
+
+## Addendum 2026-12-01 (account.delete; US-E13-10)
+- New operation `account.delete` (`functions/src/sync/ops-account.ts`), body `{confirmation: "削除する"}`, reply `{deleted: true}`; no family needed (`member:false`). The uid is only the verified-token uid.
+- Order, so a failed run can be repeated: (1) family part by reusing `leaveFamily` (more than one member) or `deleteFamily` (last member; a `deleting` index is finished too); (2) the caller's `accounts`, `proxyLimits`, `inviteAttempts` and `syncLimits` documents in one transaction; (3) the Firebase Auth user last, through the new injected port `deleteAuthUser` (Admin `deleteUser`, `auth/user-not-found` counts as done). A failure before step 3 leaves the parent able to sign in and repeat.
+- Revisit if a user ever owns data outside these four collections (add it to step 2) or if the Auth deletion must become asynchronous.

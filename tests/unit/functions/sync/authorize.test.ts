@@ -24,6 +24,7 @@ function bodyFor(op: string, target = UID2): unknown {
     case 'family.removeMember':
       return { uid: target };
     case 'family.delete':
+    case 'account.delete':
     case 'family.leave':
       return { confirmation: '削除する' };
     default:

@@ -38,6 +38,10 @@ export interface Rig {
   now: number;
   logs: string[];
   config: SyncConfig;
+  /** uids passed to the Auth-user deletion port, in order. */
+  authDeleted: string[];
+  /** When set, the next Auth deletion throws it once. */
+  authFailNext: Error | undefined;
   /** A second function instance on the same database (cross-instance concurrency). */
   deps(): SyncDeps;
   call(op: string, uid: string | null, body?: unknown, headers?: Record<string, string>, deps?: SyncDeps): Promise<Reply>;
@@ -59,6 +63,8 @@ export function makeRig(overrides: Partial<SyncConfig> = {}, allow = [UID1, UID2
     now: T0,
     logs: [],
     config,
+    authDeleted: [],
+    authFailNext: undefined,
     deps: () => ({
       db,
       config,
@@ -71,6 +77,14 @@ export function makeRig(overrides: Partial<SyncConfig> = {}, allow = [UID1, UID2
       verifier,
       allowedOrigins: [ORIGIN],
       log: (m) => rig.logs.push(m),
+      deleteAuthUser: async (uid) => {
+        const f = rig.authFailNext;
+        if (f !== undefined) {
+          rig.authFailNext = undefined;
+          throw f;
+        }
+        rig.authDeleted.push(uid);
+      },
     }),
     async call(op, uid, body, headers = {}, deps) {
       const text = body === undefined ? '' : typeof body === 'string' ? body : JSON.stringify(body);
