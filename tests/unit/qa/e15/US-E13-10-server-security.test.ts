@@ -16,6 +16,10 @@ const proxyDoc = (uid: string): string => `proxyLimits/${accountKey(uid)}`;
 const snap = (rig: Rig): string => JSON.stringify([...rig.db.docs.entries()].sort(([a], [b]) => (a < b ? -1 : 1)));
 const snapOf = (rig: Rig, needle: string): string => JSON.stringify(rig.db.mentioning(needle).map((p) => [p, rig.db.get(p)]));
 
+// The caller's deletion also removes the invites it created (E13D-D02), so a member's spent invite from the caller is expected to go.
+const snapOfNoInvites = (rig: Rig, needle: string): string =>
+  JSON.stringify(rig.db.mentioning(needle).filter((p) => !p.startsWith('invites/')).map((p) => [p, rig.db.get(p)]));
+
 function seedOwn(rig: Rig, uid: string): void {
   rig.db.seed(proxyDoc(uid), { extract: { hour: [1], dayKey: '2026-11-10', dayCount: 1 } });
   rig.db.seed(path.attempts(uid), { fails: [1] });
@@ -68,7 +72,7 @@ describe('US-E13-10/AC8 the uid is the verified token uid, never the request', (
   it('US-E13-10/AC8 query string and headers naming another account are ignored (uid, account, x-uid, x-forwarded-user, x-goog-authenticated-user-id)', async () => {
     const rig = makeRig();
     await twoFamilies(rig);
-    const before = snapOf(rig, UID2) + snapOf(rig, UID4) + snapOf(rig, UID5);
+    const before = snapOfNoInvites(rig, UID2) + snapOf(rig, UID4) + snapOf(rig, UID5);
     const r = await raw(rig, {
       query: `uid=${UID4}&account=${UID5}&targetUid=${UID2}&confirmation=${encodeURIComponent(WORD)}`,
       headers: { ...bearer(UID1), 'x-uid': UID4, 'x-user-id': UID5, 'x-forwarded-user': UID2, 'x-goog-authenticated-user-id': `accounts.google.com:${UID4}`, 'x-account': UID5 },
@@ -76,7 +80,7 @@ describe('US-E13-10/AC8 the uid is the verified token uid, never the request', (
     });
     expect(r.status).toBe(200);
     expect(rig.authDeleted).toEqual([UID1]);
-    expect(snapOf(rig, UID2) + snapOf(rig, UID4) + snapOf(rig, UID5)).toBe(before);
+    expect(snapOfNoInvites(rig, UID2) + snapOf(rig, UID4) + snapOf(rig, UID5)).toBe(before);
   });
 
   it('US-E13-10/AC8 the confirmation is read from the BODY only: query string or header carrying the word does not unlock the delete', async () => {

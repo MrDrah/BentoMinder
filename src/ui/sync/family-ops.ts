@@ -191,16 +191,17 @@ export function createFamilyOps(ctx: FamilyOpsContext): FamilyOps {
   /**
    * One cloud action of the end of a membership. A 'temporary' answer (the server is still finishing an earlier delete, or a
    * short outage) is asked again a few times; nothing is queued (US-E15-08/AC9): the action either completes now or fails and
-   * changes nothing here. 'membership-ended' means the goal is reached already.
+   * changes nothing here. 'membership-ended' means the goal is reached already, except for account deletion
+   * (endedIsDone false), where success is only the server's {deleted:true}.
    */
-  async function cloudStep(call: () => Promise<void>): Promise<void> {
+  async function cloudStep(call: () => Promise<void>, endedIsDone = true): Promise<void> {
     const wait = ctx.wait ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     for (let attempt = 0; ; attempt += 1) {
       try {
         await call();
         return;
       } catch (err) {
-        if (err instanceof SyncPortError && err.kind === 'membership-ended') return;
+        if (endedIsDone && err instanceof SyncPortError && err.kind === 'membership-ended') return;
         if (!(err instanceof SyncPortError) || err.kind !== 'temporary' || attempt >= RETRY_WAITS_MS.length) throw err;
         await wait(RETRY_WAITS_MS[attempt] as number);
       }
@@ -435,7 +436,7 @@ export function createFamilyOps(ctx: FamilyOpsContext): FamilyOps {
     },
 
     async deleteAccount() {
-      await cloudStep(() => port.deleteAccount(DELETE_CONFIRMATION));
+      await cloudStep(() => port.deleteAccount(DELETE_CONFIRMATION), false); // success is only {deleted:true}; membership-ended is a failure
     },
 
     async acknowledgeEnded() {

@@ -96,7 +96,7 @@ describe('US-E13-10/AC4 not the last member', () => {
   // E13D-D02 (P3): the invite documents keep the uid of the deleted account (`usedBy`, `createdBy`) after the account is deleted.
   // AC4 says "the parent's own records ... are deleted"; a uid is the one identifier the account had. Record authorship (`updatedBy`)
   // is accepted as an observation (E13D-O02) because the family's records keep their winner stamp.
-  test.fails('E13D-D02 after a non-last member deletes the account, no document other than record authorship names the uid (invite usedBy/createdBy remain)', async () => {
+  test('E13D-D02 after a non-last member deletes the account, no document other than record authorship names the uid (invite usedBy/createdBy remain)', async () => {
     const rig = makeRig();
     await familyOfTwo(rig); // UID1 created the invite, UID2 redeemed it
     await rig.ok('records.push', UID2, { records: [menu] });
@@ -104,7 +104,7 @@ describe('US-E13-10/AC4 not the last member', () => {
     expect(residue(rig, UID2).other).toEqual([]);
   });
 
-  test.fails('E13D-D02 the creator of an invite that leaves leaves no uid or valid code behind (an active invite created by the deleted account)', async () => {
+  test('E13D-D02 the creator of an invite that leaves leaves no uid or valid code behind (an active invite created by the deleted account)', async () => {
     const rig = makeRig({ maxMembers: 3 });
     await createFamilyOf(rig, UID1);
     const first = await rig.ok('invite.create', UID1);
@@ -123,14 +123,16 @@ describe('US-E13-10/AC4 not the last member', () => {
     expect(r.authorship).toHaveLength(1);
   });
 
-  it('US-E13-10/AC4 OBSERVATION E13D-O03 an invite created by the leaving member stays redeemable (the family, not the person, owns it)', async () => {
+  it('US-E13-10/AC4 OBSERVATION E13D-O03 (changed by the D02 fix) an invite created by the leaving member is deleted with the account; the family can create a new one', async () => {
     const rig = makeRig({ maxMembers: 3 });
     const fam = await createFamilyOf(rig, UID1);
     const first = await rig.ok('invite.create', UID1);
     await rig.ok('invite.redeem', UID2, { code: first.code, consentVersion: 1 });
     const second = await rig.ok('invite.create', UID1);
     await del(rig, UID1);
-    const joined = await rig.call('invite.redeem', UID3, { code: second.code, consentVersion: 1 });
+    expect((await rig.call('invite.redeem', UID3, { code: second.code, consentVersion: 1 })).status).toBe(400);
+    const fresh = await rig.ok('invite.create', UID2);
+    const joined = await rig.call('invite.redeem', UID3, { code: fresh.code, consentVersion: 1 });
     expect(joined.status).toBe(200);
     expect(joined.body['familyId']).toBe(fam);
   });
@@ -191,7 +193,7 @@ describe('US-E13-10/AC5 no family, odd states', () => {
   // E13D-D03 (P3): the account says `member` of a family whose document says `deleting` (a state a crashed or half-finished
   // family delete can leave for a second member in theory; the API writes `ended` for the others in the same transaction, so this is
   // not reachable today). The deletion then refuses with MEMBERSHIP_ENDED forever and the person can never delete the account in the app.
-  test.fails('E13D-D03 an index entry of status member pointing at a family in `deleting` state can still be deleted (not stuck on MEMBERSHIP_ENDED)', async () => {
+  test('E13D-D03 an index entry of status member pointing at a family in `deleting` state can still be deleted (not stuck on MEMBERSHIP_ENDED)', async () => {
     const rig = makeRig();
     const fam = await familyOfTwo(rig);
     rig.db.seed(`families/${fam}`, { ...rig.db.get(`families/${fam}`)!, status: 'deleting' });
