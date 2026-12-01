@@ -18,8 +18,15 @@ export async function deleteAccount(deps: SyncDeps, caller: Caller, body: Record
     try {
       await leaveFamily(deps, caller, body); // two or more members: leave; the last member: the family delete path
     } catch (e) {
-      if (!(e instanceof SyncError && e.code === 'NOT_MEMBER')) throw e; // an index entry whose family is already gone: nothing to leave
+      // an index entry whose family is already gone (NOT_MEMBER) or is being/has been deleted by someone else (MEMBERSHIP_ENDED):
+      // nothing is left to leave; the own-records cleanup and the Auth user deletion still run (E13D-D03)
+      if (!(e instanceof SyncError && (e.code === 'NOT_MEMBER' || e.code === 'MEMBERSHIP_ENDED'))) throw e;
     }
+  }
+  // Invite documents that name this uid: created by it, or redeemed by it (spent, so deleted rather than edited). Before the Auth
+  // user goes and repeatable, so a retry still works (E13D-D02).
+  for (const field of ['createdBy', 'usedBy']) {
+    for (const row of await deps.db.query(path.invites, { where: { field, op: '==', value: caller.uid } })) await deps.db.recursiveDelete(row.path);
   }
   await deps.db.runTransaction(async (tx) => {
     tx.delete(path.account(caller.uid));

@@ -219,6 +219,22 @@ describe('US-E13-10/AC7 failure', () => {
     expect(m.device.storage.data.get(storeKeysFor(TEST_USER.uid).state)).toBeUndefined();
   });
 
+  it('US-E13-10/AC7 E13D-D06 a membership-ended answer is not success: plain error, nothing removed, a retry works', async () => {
+    const user = userEvent.setup();
+    const m = mountShell();
+    m.device.port.script.push(new SyncPortError('membership-ended', 'family-deleted'));
+    const dialog = await openDialog();
+    await user.type(within(dialog).getByTestId('input-typed-confirm'), WORD);
+    const confirm = within(dialog).getByTestId('dialog-delete-account-confirm');
+    await user.click(confirm);
+    expect(await within(dialog).findByTestId('dialog-error')).toBeInTheDocument();
+    expect(m.device.stored()).not.toBeNull();
+    expect(m.auth.calls.signOut).toBe(0);
+    expect(m.backend.deletedAccounts.size).toBe(0);
+    await user.click(confirm);
+    expect(await screen.findByTestId('screen-login')).toBeInTheDocument();
+  });
+
   it('US-E13-10/AC7 busy: while the call runs both buttons are locked and a second tap does not send a second request', async () => {
     const user = userEvent.setup();
     const m = mountShell();

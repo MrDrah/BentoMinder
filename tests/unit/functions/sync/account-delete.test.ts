@@ -146,4 +146,30 @@ describe('US-E13-10 account.delete (server)', () => {
     expect(text).toContain('op=account.delete');
     for (const secret of ['one@example.test', 'example.test', UID1, `tok-${UID1}`, 'boom', CONFIRM]) expect(text).not.toContain(secret);
   });
+
+  it('US-E13-10/AC4 E13D-D02 the invites a leaving member created or redeemed are deleted with the account; the other member\'s invites stay; a repeat is harmless', async () => {
+    const rig = makeRig({ maxMembers: 3 });
+    await createFamilyOf(rig, UID1);
+    const a = await rig.ok('invite.create', UID1);
+    await rig.ok('invite.redeem', UID2, { code: a.code, consentVersion: 1 });
+    await rig.ok('invite.create', UID2); // created by the leaver, active
+    await rig.ok('invite.create', UID1); // created by the other member, active
+    await rig.call('account.delete', UID2, { confirmation: CONFIRM });
+    const left = rig.db.paths('invites').map((p) => rig.db.get(p)!);
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatchObject({ createdBy: UID1 });
+    expect(JSON.stringify(left)).not.toContain(UID2);
+    expect((await rig.call('account.delete', UID2, { confirmation: CONFIRM })).status).toBe(200);
+  });
+
+  it('US-E13-10/AC5 E13D-D03 a member whose family is `deleting` still gets own records and Auth user removed (no 410)', async () => {
+    const rig = makeRig();
+    const fam = await familyOfTwo(rig);
+    rig.db.seed(`families/${fam}`, { ...rig.db.get(`families/${fam}`)!, status: 'deleting' });
+    seedOwn(rig, UID2);
+    const r = await rig.call('account.delete', UID2, { confirmation: CONFIRM });
+    expect(r.status).toBe(200);
+    gone(rig, UID2);
+    expect(rig.authDeleted).toEqual([UID2]);
+  });
 });

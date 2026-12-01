@@ -310,7 +310,7 @@ describe('US-E13-10/AC7 failure, partial failure, double submit', () => {
   // E13D-D06 (P3): the shared cloudStep treats MEMBERSHIP_ENDED as "goal reached" (right for leave and family delete). For account.delete the
   // goal is the sign-in account, so a 410 from the server (see E13D-D03) makes the app wipe the device and sign out while the account and the
   // Auth user still exist, and the parent is told nothing went wrong. Expected: the plain error, nothing removed.
-  test.fails('E13D-D06 a MEMBERSHIP_ENDED reply to account.delete is not a success: the plain error is shown and the device keeps its data', async () => {
+  test('E13D-D06 a MEMBERSHIP_ENDED reply to account.delete is not a success: the plain error is shown and the device keeps its data', async () => {
     const user = userEvent.setup();
     const m = await mount();
     m.device.port.script.push(new SyncPortError('membership-ended', 'family-deleted'));
