@@ -130,7 +130,8 @@ describe('US-E15-06/AC1 and AC10 the engine starts after the local copy loads an
       </AppProvider>,
     );
     await screen.findByText(/^on:/);
-    expect(stub.start).toHaveBeenCalledTimes(1);
+    // start() runs in an effect after the local copy is loaded: wait for it (slow or loaded machines).
+    await vi.waitFor(() => expect(stub.start).toHaveBeenCalledTimes(1), { timeout: 5000 });
     expect(stub.stop).not.toHaveBeenCalled();
     view.unmount();
     expect(stub.stop).toHaveBeenCalled();

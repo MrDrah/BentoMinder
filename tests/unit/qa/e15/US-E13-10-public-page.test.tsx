@@ -73,7 +73,7 @@ describe('US-E13-10/AC9 the public page', () => {
 
   // E13D-D04 (P3): the English steps tell an English user to type the Japanese word 「削除する」, but the English dialog asks for
   // "Delete" (family.typed.word in en.ts) and does not accept the Japanese word. An English reader following the page cannot unlock the button.
-  test.fails('E13D-D04 the English step names the word the English dialog actually asks for', () => {
+  test('E13D-D04 the English step names the word the English dialog actually asks for', () => {
     const steps = [...doc.querySelectorAll('ol[lang="en"] li')].map((l) => l.textContent ?? '').join(' ');
     expect(steps).toContain(en['family.typed.word']);
     expect(steps).not.toContain('削除する');
@@ -127,7 +127,7 @@ describe('US-E13-10 copy consistency with docs/legal/privacy-policy.md section 5
 
   // E13D-D05 (P4): the privacy policy still carries the build-time placeholder for the account deletion line although the feature
   // and the public page now exist (it is the text published for Google Play).
-  test.fails('E13D-D05 privacy-policy.md section 5 no longer has the "[...]" placeholder for account deletion, in ja and en, and names the page', () => {
+  test('E13D-D05 privacy-policy.md section 5 no longer has the "[...]" placeholder for account deletion, in ja and en, and names the page', () => {
     for (const heading of ['### 5. 保存期間と削除', '### 5. Retention and deletion']) {
       const at = policy.indexOf(heading);
       const s5 = policy.slice(at, policy.indexOf('###', at + 5));

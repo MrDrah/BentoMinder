@@ -351,3 +351,7 @@
 {"v":1,"at":"2026-12-01T07:56:34.504Z","type":"product-decision","summary":"Delete my account slice approved: US-E13-10, server-side account.delete op, typed confirmation, web deletion page"}
 {"v":1,"at":"2026-12-01T07:56:34.665Z","by":"orchestrator","type":"task-start","task":"account-delete-a","summary":"Task account-delete-a dispatched (6 allowed globs)"}
 {"v":1,"at":"2026-12-01T07:57:01.972Z","by":"orchestrator","type":"task-start","task":"account-delete-b","summary":"Task account-delete-b dispatched (7 allowed globs)"}
+{"v":1,"at":"2026-12-01T08:14:36.785Z","by":"orchestrator","type":"task-start","task":"qa-account-delete","summary":"Task qa-account-delete dispatched (4 allowed globs)"}
+{"v":1,"at":"2026-12-01T08:28:44.617Z","type":"defect","summary":"QA US-E13-10: 0 P1/P2; 5 P3 + 1 P4 (D03/D06 can report success while the server account remains)","by":"qa","defect":"E13D-D03","severity":"P3","state":"found"}
+{"v":1,"at":"2026-12-01T08:28:44.744Z","by":"orchestrator","type":"task-start","task":"account-delete-fix1","summary":"Task account-delete-fix1 dispatched (8 allowed globs)"}
+{"v":1,"at":"2026-12-01T08:40:33.946Z","type":"verification","summary":"US-E13-10 delete account: QA done, fix cycle 1 done, release gate green; awaiting functions redeploy","outcome":"success"}
