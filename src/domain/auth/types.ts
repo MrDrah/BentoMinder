@@ -42,6 +42,8 @@ export interface AuthPort {
   restore(): Promise<AuthUser | null>;
   /** Opens the provider window; call only from the parent's tap (US-E13-01/AC3). Never rejects. */
   signInWithGoogle(): Promise<SignInResult>;
+  /** Android: signs in with a Google ID token the native Google step obtained (the popup cannot run in a WebView). Absent where the popup works. Never rejects. */
+  signInWithGoogleToken?(idToken: string): Promise<SignInResult>;
   /** US-E13-08/AC2: creates the account, signs it in and sends the confirmation e-mail. Never rejects. */
   createAccount(email: string, password: string): Promise<SignInResult>;
   /** US-E13-08/AC5. Never rejects. The password is never kept. */

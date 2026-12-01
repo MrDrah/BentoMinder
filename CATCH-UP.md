@@ -4,7 +4,7 @@
 >
 > **To the product owner:** on a new device, **clone** the repo (a downloaded zip has no history and can't push), open it in Claude Code and say: *"Read CATCH-UP.md and catch up."*
 
-Last updated: 2026-12-01 (Android debug APK built and running on the PO's phone: reminders verified, app logo added; Google sign-in on Android and the PDF import via https://localhost still open) · Repo: origin = github.com/MrDrah/BentoMinder (public; PO authorized pushing 2026-10-31; first push done) · Live: none · Framework: app-boilerplate v0.5.0
+Last updated: 2026-12-01 (Android app: reminders, logo, splash and native Google sign-in verified on the PO phone; PDF import and sync from the app still need ALLOWED_ORIGINS + functions redeploy) · Repo: origin = github.com/MrDrah/BentoMinder (public; PO authorized pushing 2026-10-31; first push done) · Live: none · Framework: app-boilerplate v0.5.0
 
 ---
 

@@ -170,3 +170,6 @@ needs its own SHA-1 later). Download `google-services.json` into `android/app/` 
 `android/app/build.gradle` then signs `assembleRelease`/`bundleRelease` automatically. Never send the passwords to the assistant.
 
 Done in the same slice: launcher icon and splash use the logo (`design/logo/`, `tools/svg-to-avd.mjs`), Android 7.x icon via `mipmap-anydpi`.
+
+## Google sign-in build (2026-12-01)
+Set `VITE_GOOGLE_WEB_CLIENT_ID` (the type-3 `client_id` in `android/app/google-services.json`, a public id) in the shell before `npm run cap:sync`, together with the two function URLs; without it the Google button is hidden. A Play build needs the release key's SHA-1 added to the Firebase Android app and a fresh `google-services.json`.

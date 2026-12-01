@@ -102,7 +102,7 @@ Counts are active ACs (retired ACs are kept as comments and not counted). `(v1)`
 | E10 Data | US-E10-01 … 05 | 5 | 18 | MVP |
 | E11 Debug panel | US-E11-01 … 03 | 3 | 8 | MVP (development builds only) |
 | E12 Android | US-E12-01 … 04 | 4 | 9 (8) | MVP: US-E12-01 only; US-E12-02 … 04 are v1 |
-| E13 Accounts and sign-in | US-E13-01 … 07 | 7 | 39 (39 v1) | v1 slice 1 (web, Google only) |
+| E13 Accounts and sign-in | US-E13-01 … 09 | 9 | 44 (44 v1) | v1 slice 1 (web, Google only) |
 | NF Non-functional | US-NF-01 … 05 | 5 | 15 | MVP |
 | **Total** | | **80** | **367 (49 v1)** | |
 
@@ -3702,4 +3702,29 @@ Scenario: AC8 Cheap and offline
 Scenario: AC9 Every recipe has a type
   Given the library
   Then every recipe has a dishType from the list of 18 and the data validator fails otherwise
+```
+
+### US-E13-09 Google sign-in on Android · M · M
+As a parent using the Android app I want to sign in with my Google account so that I get the same account, data and family space as on the web.
+
+```gherkin
+Scenario: AC1 The Google button opens the system account chooser
+  Given the app runs on Android and the build knows the Google web client id
+  When the parent taps 「Googleでログイン」
+  Then the system account chooser opens (no browser popup) and the chosen account is signed in to the same Firebase account as on the web
+
+Scenario: AC2 Closing the chooser is not an error
+  When the parent closes the account chooser
+  Then the login screen stays as it was and no error is shown
+
+Scenario: AC3 Failure is plain and safe
+  When the chooser or the sign-in fails (offline, no token, rejected)
+  Then the login screen shows the existing plain sign-in error, the log holds no account data, and e-mail sign-in still works
+
+Scenario: AC4 No native Google setup means no Google button
+  Given the build has no Google web client id
+  Then the login screen shows the e-mail form and the note instead of the button (US-E13-08), as before
+
+Scenario: AC5 The allow-list and e-mail confirmation rules are unchanged
+  Then a Google account is subject to the same account allow-list as on the web (ADR 014)
 ```

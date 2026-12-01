@@ -122,8 +122,8 @@ a {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  border: 2px solid var(--ink-1);
+  /* The app logo (design/logo/logo.svg, child-drawn bento box); zoomed because the art sits inside the icon safe zone. */
+  background: var(--accent-soft) url('../../../design/logo/logo.svg') center / 145% no-repeat;
 }
 .appbar__name {
   font-family: var(--font-display);

@@ -8,6 +8,8 @@ export interface AuthSetup {
   auth: AuthPort;
   /** The storage account of a user (the uid); undefined = the old unkeyed keys (e2e compat mode only). */
   accountOf: (user: AuthUser) => string | undefined;
+  /** False only on Android without a native Google setup: the login screen then shows e-mail only. Omitted = by platform. */
+  googleAvailable?: boolean;
 }
 
 export async function selectAuth(): Promise<AuthSetup> {
@@ -17,7 +19,14 @@ export async function selectAuth(): Promise<AuthSetup> {
   }
   const { createFirebaseAuth } = await import('./web/firebase-auth.ts');
   const auth = createFirebaseAuth(firebaseEnv());
-  return { auth: isNativePlatform() ? withoutGoogle(auth) : auth, accountOf: (user) => user.uid };
+  if (!isNativePlatform()) return { auth, accountOf: (user) => user.uid };
+  // Android: native Google sign-in when the build knows the Google web client id (VITE_GOOGLE_WEB_CLIENT_ID, a public id), else e-mail only.
+  const webClientId = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID;
+  if (typeof webClientId === 'string' && webClientId.trim() !== '' && auth.signInWithGoogleToken !== undefined) {
+    const { withNativeGoogle } = await import('./native/google-sign-in.ts');
+    return { auth: withNativeGoogle(auth, webClientId.trim()), accountOf: (user) => user.uid, googleAvailable: true };
+  }
+  return { auth: withoutGoogle(auth), accountOf: (user) => user.uid, googleAvailable: false };
 }
 
 /** Vite inlines each name below at build time; nothing else of the environment is read or bundled. */

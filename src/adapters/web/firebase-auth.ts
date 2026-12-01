@@ -166,6 +166,21 @@ export function createFirebaseAuth(env: Env, options: FirebaseAuthOptions = {}):
       }
     },
 
+    async signInWithGoogleToken(idToken): Promise<SignInResult> {
+      const s = await load();
+      if (s === null) return { ok: false, error: 'other' };
+      try {
+        attach(s);
+        const cred = await s.mod.signInWithCredential(s.auth, s.mod.GoogleAuthProvider.credential(idToken));
+        lastUid = cred.user.uid;
+        return { ok: true, user: toUser(cred.user) };
+      } catch (err) {
+        const code = codeOf(err);
+        warn(`Sign-in failed: ${typeof code === 'string' ? code : 'unknown error'}`);
+        return { ok: false, error: mapFirebaseAuthError(code, isOnline()) };
+      }
+    },
+
     async createAccount(email, password): Promise<SignInResult> {
       const s = await load();
       if (s === null) return { ok: false, error: 'other' };

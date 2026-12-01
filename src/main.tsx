@@ -65,10 +65,10 @@ async function openAccount(auth: AuthPort, accountId: string | undefined): Promi
 async function boot(): Promise<void> {
   const rootElement = document.getElementById('root');
   if (rootElement === null) throw new Error('#root is missing from index.html');
-  const { auth, accountOf } = await selectAuth();
+  const { auth, accountOf, googleAvailable } = await selectAuth();
   createRoot(rootElement).render(
     <StrictMode>
-      <AuthRoot auth={auth} accountOf={accountOf} googleAvailable={!isNativePlatform()} openAccount={(_user, accountId) => openAccount(auth, accountId)} />
+      <AuthRoot auth={auth} accountOf={accountOf} googleAvailable={googleAvailable ?? !isNativePlatform()} openAccount={(_user, accountId) => openAccount(auth, accountId)} />
     </StrictMode>,
   );
 }
