@@ -36,7 +36,7 @@ BentoMinder（以下「本アプリ」）は、幼稚園・保育園の給食と
 ### 5. 保存期間と削除
 - **この端末のデータ**：設定の「すべてのデータを削除」で消せます。アプリを削除しても消えます。
 - **オンラインの家族データ**：設定の「家族を抜ける」または「家族のオンラインデータを削除」で消せます。実行すると、サーバーのデータが削除されます。
-- **アカウント（ログイン情報）の削除**：[削除の手順とリンク：アプリ内の「アカウントを削除」＋下記の連絡先。公開前に必ず用意すること]
+- **アカウント（ログイン情報）の削除**：設定の「アカウント」にある「アカウントを削除」で、アプリの中から削除できます（ログイン用のアカウントと、あなたが家族の最後の1人ならオンラインの家族データが消えます）。アプリを使えない場合は、https://mrdrah.github.io/BentoMinder/account-deletion.html の案内、または上の連絡先からご依頼ください。
 - 書き出し：設定の「データを書き出す」でJSONファイルにして受け取れます。
 
 ### 6. 保護者向けです
@@ -83,7 +83,7 @@ Sharing starts only when you agree. Only the two people in that family can see t
 ### 5. Retention and deletion
 - **Data on this device:** delete it in Settings ("Delete all data"), or by uninstalling the app.
 - **Online family data:** in Settings choose "Leave the family" or "Delete the family's online data". Doing so deletes the data from our servers.
-- **Deleting your account (sign-in data):** [deletion steps and link: an in-app "Delete account" plus the contact address below. Must exist before the Play listing goes live]
+- **Deleting your account (sign-in data):** in Settings, in the Account card, press "Delete account" (this removes your sign-in account and, if you are the last member of your family, the family's online data). If you cannot use the app, follow https://mrdrah.github.io/BentoMinder/account-deletion.html or write to the contact address above.
 - Export: Settings > "Export my data" gives you a JSON file.
 
 ### 6. For parents

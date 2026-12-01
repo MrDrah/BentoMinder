@@ -27,7 +27,8 @@ Fill these into Play Console > App content > Data safety. Answers follow `docs/l
 - **Health app / financial features / government app:** no (it is a lunch planner; it stores allergy information but gives no medical advice).
 - **Content rating:** everyone.
 
-## Open issue: account deletion (Play policy)
+## Account deletion (Play policy): built 2026-12-01, pending deploy
+Built as story US-E13-10: in-app "Delete account" (Settings > Account) and the public page `/account-deletion.html` (give this URL, https://mrdrah.github.io/BentoMinder/account-deletion.html, in the Data safety form). Answer "Yes" to the deletion questions only after the functions are redeployed and the feature is checked on a phone. History of the gap, kept for the record:
 Play requires an app that lets people create an account to offer (a) an in-app way to delete the account and its data, and (b) a web page (its URL goes into the Data safety form) where a deletion can be requested.
 
 **What exists today:** delete all data on the device; leave the family; delete the family's online data.
