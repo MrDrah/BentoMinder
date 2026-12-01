@@ -17,6 +17,7 @@ export const OPS = [
   'family.leave',
   'family.removeMember',
   'family.delete',
+  'account.delete',
   'records.push',
   'records.pull',
 ] as const;
@@ -38,6 +39,7 @@ export const OP_RULES: Record<Op, OpRule> = {
   'family.leave': { member: true, consent: false },
   'family.removeMember': { member: true, consent: false },
   'family.delete': { member: true, consent: false },
+  'account.delete': { member: false, consent: false }, // the caller may have no family; only the verified uid is used
   'records.push': { member: true, consent: true },
   'records.pull': { member: true, consent: true },
 };

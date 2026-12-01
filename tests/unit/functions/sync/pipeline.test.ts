@@ -225,7 +225,7 @@ describe('configuration', () => {
   });
 
   it('US-E15-09/AC1 buildSyncDeps reads origins as exact origins only and the allow-list from the secret; an absent secret allows nobody', () => {
-    const ports = { verifier: () => Promise.resolve(null), db: new FakeFirestore(), nowMs: () => 0, random: (n: number) => new Uint8Array(n), log: () => undefined };
+    const ports = { verifier: () => Promise.resolve(null), db: new FakeFirestore(), nowMs: () => 0, random: (n: number) => new Uint8Array(n), log: () => undefined, deleteAuthUser: () => Promise.resolve() };
     const d = buildSyncDeps({ allowedAccounts: 'uid-1, a@b.test', allowedOrigins: 'https://x.example, *, https://y.example/path', settings: {} }, ports);
     expect(d.allowedOrigins).toEqual(['https://x.example']);
     expect([...d.allowList!.uids]).toEqual(['uid-1']);

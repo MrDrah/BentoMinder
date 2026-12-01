@@ -118,6 +118,13 @@ function getSyncDeps(): SyncDeps {
       nowMs: () => Date.now(),
       random: (n) => randomBytes(n),
       log: (m) => console.log(m),
+      deleteAuthUser: async (uid) => {
+        try {
+          await getAuth(app).deleteUser(uid);
+        } catch (e) {
+          if ((e as { code?: unknown }).code !== 'auth/user-not-found') throw e; // already gone: a retry succeeds
+        }
+      },
     },
   );
   return syncDeps;

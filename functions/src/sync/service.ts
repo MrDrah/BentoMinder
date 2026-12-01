@@ -4,6 +4,7 @@ import { TooLarge, type CoreRequest, type CoreResponse } from '../../../server/c
 import { accountKey, corsHeaders, parseBearer, UNAUTHENTICATED_BODY, ORIGIN_NOT_ALLOWED_BODY, type TokenVerifier } from '../../../server/core/hosted-policy.ts';
 import { OPS, type Op } from './authorize.ts';
 import { ackMembershipEnd, cancelInvite, createFamily, createInvite, deleteFamily, getMembership, leaveFamily, redeemInvite, removeMember, setConsent } from './ops-membership.ts';
+import { deleteAccount } from './ops-account.ts';
 import { pullRecords, pushRecords } from './ops-records.ts';
 import { isSafeUid } from './store.ts';
 import { refuse, SyncError, type Caller, type Ctx, type Data } from './types.ts';
@@ -13,6 +14,8 @@ export interface SyncDeps extends Ctx {
   /** Exact origins (never "*"), as for the proxy. */
   allowedOrigins: readonly string[];
   log(message: string): void;
+  /** Deletes the Firebase Auth user; an already-missing user must resolve (US-E13-10). */
+  deleteAuthUser(uid: string): Promise<void>;
 }
 
 /** 9 MiB: under the platform's request limit; one push of 50 records is far smaller in practice (family total is 5 MiB). */
@@ -32,7 +35,7 @@ export function formatSyncLog(f: { op: string; outcome: string; status: number; 
   return `sync op=${safe(f.op)} outcome=${safe(f.outcome)} status=${Math.trunc(f.status)} ms=${Math.max(0, Math.trunc(f.durationMs))} account=${safe(f.account)}`;
 }
 
-type Handler = (ctx: Ctx, caller: Caller, body: Record<string, unknown>) => Promise<Data>;
+type Handler = (ctx: SyncDeps, caller: Caller, body: Record<string, unknown>) => Promise<Data>;
 
 export const HANDLERS: Record<Op, Handler> = {
   'membership.get': (ctx, c) => getMembership(ctx, c),
@@ -45,6 +48,7 @@ export const HANDLERS: Record<Op, Handler> = {
   'family.leave': leaveFamily,
   'family.removeMember': removeMember,
   'family.delete': deleteFamily,
+  'account.delete': deleteAccount,
   'records.push': pushRecords,
   'records.pull': pullRecords,
 };
