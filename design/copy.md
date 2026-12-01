@@ -792,6 +792,15 @@ Reference story: `US-E13` (BA is writing US-E13-01…; replace the placeholder p
 | auth.signOut.failed | ログアウトできませんでした。もう一度お試しください。 | We couldn't sign you out. Please try again. | Inline error in the dialog | US-E13 |
 | auth.signedOut.live | ログアウトしました。 | You have signed out. | Live region (polite) on the login screen after sign-out | US-E13 |
 | auth.docTitle | ログイン | Sign in | `{screen}` for `app.docTitle` | US-E13 |
+| auth.account.delete | アカウントを削除 | Delete account | Settings account card button (destructive-text); shown only when sync is available | US-E13-10/AC1 |
+| auth.account.delete.title | アカウントを削除しますか？ | Delete your account? | Dialog title | US-E13-10/AC1 |
+| auth.account.delete.intro | アカウントを削除すると、次のものが削除されます。 | Deleting your account removes the following. | Dialog body, before the list | US-E13-10/AC1 |
+| auth.account.delete.account | ログインのアカウント | Your sign-in account. | List item 1 | US-E13-10/AC1 |
+| auth.account.delete.family | 家族のオンラインデータ（あなたが最後のメンバーのとき）。ほかに家族がいるときは、あなたが家族から抜けるだけで、共有のデータはそのまま残ります。 | The family's online data, if you are its last member. If another parent is in the family, you only leave it, and they keep the shared data. | List item 2 | US-E13-10/AC1, AC3, AC4 |
+| auth.account.delete.device | リマインドと、この端末のデータ | The reminders and the data on this device. | List item 3 | US-E13-10/AC1, AC6 |
+| auth.account.delete.undone | 削除すると、元に戻せません。このアカウントで、もう一度ログインすることもできません。 | This can't be undone, and you won't be able to sign in with this account again. | Dialog body, last line | US-E13-10/AC1, AC6 |
+| auth.account.delete.confirm | 削除する | Delete | Dialog destructive confirm (the typed word `family.typed.word` unlocks it) | US-E13-10/AC2 |
+| auth.account.delete.failed | 削除できませんでした。もう一度お試しください。 | We couldn't delete it. Please try again. | Inline error in the dialog (verbatim ja, AC7) | US-E13-10/AC7 |
 
 ## 21. Hosted AI proxy messages (`proxy.*`; E14, PO 2026-11-09)
 

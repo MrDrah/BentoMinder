@@ -3,7 +3,7 @@
 // (membership and consent checks, winner rule, skew clamp, size limits) and switches to simulate offline, failing,
 // slow-to-arrive and conflicting behaviour. Test support, but it lives in the domain so slice C and the e2e fixtures reuse it.
 // It is not the server: the Function (slice B) has its own tests; this only has to be faithful enough for the client.
-import { CLOUD_NOTICE_VERSION, SYNC_LIMITS } from './config.ts';
+import { CLOUD_NOTICE_VERSION, DELETE_CONFIRMATION, SYNC_LIMITS } from './config.ts';
 import { validateEnvelope } from './envelope.ts';
 import { utf8Bytes } from './hash.ts';
 import { clampUpdatedAt, compareEnvelopes } from './merge.ts';
@@ -54,6 +54,8 @@ export class FakeBackend {
   readonly accounts = new Map<string, FakeAccount>();
   /** Sign-in e-mails shown in the member list (the wire sends `email` only when known). */
   readonly emails = new Map<string, string>();
+  /** Accounts deleted through `deleteAccount` (US-E13-10). */
+  readonly deletedAccounts = new Set<string>();
   readonly nowMs: () => number;
   readonly maxMembers: number;
   readonly minConsentVersion: number;
@@ -256,6 +258,23 @@ export class FakeSyncPort implements SyncPort {
       else this.backend.accounts.set(uid, { status: 'ended', familyId: fam.id, endedReason: 'family-deleted' });
     }
     this.backend.families.delete(fam.id);
+  }
+
+  /** US-E13-10: last member = the family goes; otherwise the parent leaves; then the account's records go. Repeatable. */
+  async deleteAccount(confirmation: string): Promise<void> {
+    this.enter('deleteAccount');
+    this.scripted();
+    if (confirmation !== DELETE_CONFIRMATION) throw new SyncPortError('refused', 'bad-request');
+    const acc = this.account();
+    if (acc?.status === 'member') {
+      const fam = this.backend.families.get(acc.familyId ?? '');
+      if (fam !== undefined) {
+        fam.members.delete(this.uid);
+        if (fam.members.size === 0) this.backend.families.delete(fam.id);
+      }
+    }
+    this.backend.accounts.delete(this.uid);
+    this.backend.deletedAccounts.add(this.uid);
   }
 
   async ackMembershipEnd(): Promise<void> {

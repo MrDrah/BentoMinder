@@ -1,18 +1,36 @@
 // Settings account card and the sign-out confirm dialog (components §15.3, §15.4; US-E13-05).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useApp } from '../app-store.tsx';
 import { Dialog } from '../components/Controls.tsx';
+import { ConfirmDialog } from '../sync/family/ConfirmDialog.tsx';
+import { useFamily, useOnline } from '../sync/hooks.ts';
 import { useAccount } from './account-context.tsx';
 
 export function AccountSection() {
-  const { t } = useApp();
+  const { t, startOver } = useApp();
   const account = useAccount();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [photoBroken, setPhotoBroken] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // US-E13-10/AC7: once the server has deleted the account, a retry (after a failed local step) does not ask it again.
+  const cloudDone = useRef(false);
+  const fam = useFamily(); // non-null only when sync is available in this build (the hosted app)
+  const online = useOnline();
   if (account === null) return null;
   const { user } = account;
+
+  /** US-E13-10: the cloud first; only after it succeeded the device is wiped, then the session ends (login screen). */
+  const deleteAccount = async () => {
+    if (fam === null) return;
+    if (!cloudDone.current) {
+      await fam.sync.family.deleteAccount();
+      cloudDone.current = true;
+    }
+    await startOver();
+    if (!(await account.signOut())) throw new Error('sign-out failed');
+  };
 
   const name = (user.displayName ?? '').trim();
   const email = (user.email ?? '').trim();
@@ -61,6 +79,35 @@ export function AccountSection() {
       <button type="button" className="btn btn--destructive-text btn--block account__signout" data-testid="account-sign-out" onClick={() => setAsking(true)}>
         {t('auth.signOut')}
       </button>
+      {fam !== null && (
+        <button type="button" className="btn btn--destructive-text btn--block account__delete" data-testid="account-delete" onClick={() => setDeleting(true)}>
+          {t('auth.account.delete')}
+        </button>
+      )}
+      {deleting && fam !== null && (
+        <ConfirmDialog
+          name="delete-account"
+          title={t('auth.account.delete.title')}
+          body={
+            <>
+              <p>{t('auth.account.delete.intro')}</p>
+              <ul data-testid="delete-account-list">
+                <li>{t('auth.account.delete.account')}</li>
+                <li>{t('auth.account.delete.family')}</li>
+                <li>{t('auth.account.delete.device')}</li>
+              </ul>
+              <p>{t('auth.account.delete.undone')}</p>
+            </>
+          }
+          confirmLabel={t('auth.account.delete.confirm')}
+          typed={t('family.typed.word')}
+          needsNetwork
+          online={online}
+          errorText={t('auth.account.delete.failed')}
+          onClose={() => setDeleting(false)}
+          onConfirm={deleteAccount}
+        />
+      )}
       {asking && (
         <Dialog
           name="sign-out"

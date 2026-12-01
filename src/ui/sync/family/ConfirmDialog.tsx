@@ -22,6 +22,8 @@ export interface ConfirmDialogProps {
   /** Needs the network (leave, remove, delete): the confirm is disabled with `family.offline.action` while offline. */
   needsNetwork?: boolean;
   online: boolean;
+  /** The inline error after a failed confirm; default `common.error.generic`. */
+  errorText?: string;
   /** Resolves when done (the caller closes the dialog); a rejection shows `common.error.generic` and nothing changes. */
   onConfirm: () => Promise<void>;
   onClose: () => void;
@@ -42,7 +44,7 @@ function typedLabel(label: string, word: string): ReactNode {
   );
 }
 
-export function ConfirmDialog({ name, title, body, confirmLabel, typed, plain = false, needsNetwork = false, online, onConfirm, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({ name, title, body, confirmLabel, typed, plain = false, needsNetwork = false, online, errorText, onConfirm, onClose }: ConfirmDialogProps) {
   const { t, state: app } = useApp();
   const titleId = useId();
   const bodyId = useId();
@@ -155,7 +157,7 @@ export function ConfirmDialog({ name, title, body, confirmLabel, typed, plain = 
         {failed && (
           <p className="field-error" role="alert" data-testid="dialog-error">
             <BannerIcon variant="danger" />
-            {t('common.error.generic')}
+            {errorText ?? t('common.error.generic')}
           </p>
         )}
         <div className="dialog__actions">

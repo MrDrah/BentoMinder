@@ -23,5 +23,8 @@ export const SYNC_LIMITS = {
 /** US-E15-02 / contract 14.5: version 1 = the content of items a to i. */
 export const CLOUD_NOTICE_VERSION = 1;
 
+/** The word the parent types, and the wire confirmation for deleting the family's data or the account (US-E15-08/AC5, US-E13-10/AC2). */
+export const DELETE_CONFIRMATION = '削除する';
+
 export const DAY_MS = 86_400_000;
 export const HOUR_MS = 3_600_000;

@@ -163,6 +163,7 @@ export function stubController(initial: Partial<SyncState> = {}) {
     leave: vi.fn(() => Promise.resolve()),
     removeMember: vi.fn(() => Promise.resolve()),
     deleteFamily: vi.fn(() => Promise.resolve()),
+    deleteAccount: vi.fn(() => Promise.resolve()),
     acknowledgeEnded: vi.fn(() => Promise.resolve()),
     deleteSafetyCopy: vi.fn(() => Promise.resolve()),
     safetyCopy: vi.fn(() => Promise.resolve(null)),
