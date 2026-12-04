@@ -355,3 +355,4 @@
 {"v":1,"at":"2026-12-01T08:28:44.617Z","type":"defect","summary":"QA US-E13-10: 0 P1/P2; 5 P3 + 1 P4 (D03/D06 can report success while the server account remains)","by":"qa","defect":"E13D-D03","severity":"P3","state":"found"}
 {"v":1,"at":"2026-12-01T08:28:44.744Z","by":"orchestrator","type":"task-start","task":"account-delete-fix1","summary":"Task account-delete-fix1 dispatched (8 allowed globs)"}
 {"v":1,"at":"2026-12-01T08:40:33.946Z","type":"verification","summary":"US-E13-10 delete account: QA done, fix cycle 1 done, release gate green; awaiting functions redeploy","outcome":"success"}
+{"v":1,"at":"2026-12-04T06:54:40.651Z","type":"product-decision","summary":"PO chose a public release on Google Play; access model and AI cost to be decided"}

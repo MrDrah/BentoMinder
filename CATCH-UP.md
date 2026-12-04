@@ -4,7 +4,7 @@
 >
 > **To the product owner:** on a new device, **clone** the repo (a downloaded zip has no history and can't push), open it in Claude Code and say: *"Read CATCH-UP.md and catch up."*
 
-Last updated: 2026-12-01 (Android app complete and verified on the PO phone; Delete my account built, QA-checked and gate-green, waiting for the PO to redeploy the functions; privacy policy draft + store graphics ready) · Repo: origin = github.com/MrDrah/BentoMinder (public; PO authorized pushing 2026-10-31; first push done) · Live: none · Framework: app-boilerplate v0.5.0
+Last updated: 2026-12-04 (Android app complete and verified on the PO phone; Delete my account live; Play prep drafted; PO chose a PUBLIC release, access model and AI cost still to decide) · Repo: origin = github.com/MrDrah/BentoMinder (public; PO authorized pushing 2026-10-31; first push done) · Live: none · Framework: app-boilerplate v0.5.0
 
 ---
 
@@ -16,6 +16,15 @@ Source brief: `docs/ba/po-brief-2026-10-24.md` · Summary: `docs/PROJECT_BRIEF.m
 Roles and briefs: `CLAUDE.md` §1 and `.claude/agents/`. Rules and decisions: `docs/PLAN.md`. Framework weaknesses found along the way: `docs/framework-lessons.md` (kept separate from app issues).
 
 ## 3. Status
+
+### Where we stopped (2026-12-04) — read this first
+**Done and verified on the PO phone (signed release APK, key outside the repo):** reminders (permission, status, test notification, exact alarms), app logo (icon, splash, notification, in-app mark, favicon), Google + email sign-in, PDF import and family sync (ALLOWED_ORIGINS includes https://localhost), **Delete my account** (US-E13-10: server op `account.delete`, Settings button, QA 0 P1/P2, fix cycle 1 done, public page /account-deletion.html). Web app and functions deployed; CI green on main (last commits b1f918a and later docs only).
+**Decided today:** application id `app.bentominder` (permanent); **public release on Google Play** (PLAN §7 2026-12-04).
+**Waiting on the PO (questions were asked, not answered):** (1) who may use AI import + sync in a public release: anyone with a confirmed email + per-account limits (recommended) / invite codes / keep the allow-list; (2) who pays for AI: paid Gemini tier + per-user monthly limit and a global cap (recommended) / free tier / bring-your-own key.
+**Then, in order:** build the chosen access rule and cost caps (functions: replace ALLOWED_ACCOUNTS check, global daily cap, paid-tier key by the PO; QA) -> PO reviews and legally checks `docs/legal/privacy-policy.md` (placeholders: operator name, date), publish it on the Pages site and link it in the app -> store listing text (I draft) + phone screenshots (PO unlocks the phone on the calendar, checks for real family data) + Data safety and content-rating forms (`docs/legal/play-data-safety.md`, `design/store/` has the 512 icon and feature graphic) -> Play Console account (PO; check the closed-test requirement for new personal accounts) -> after the first upload add Google Play App Signing SHA-1 to Firebase and re-download google-services.json.
+**PO-only checks still open:** reminder with the phone locked / after a restart, share sheet, file export; whether the wife joined the family and synced.
+**Small open items:** LCP about 3 s vs 2.5 s target; Kikkoman recipes keep 2-serving yields; 11 dictionary additions; six pork dishes typed other; illustrations never independently QA-checked; no iPhone version; no crash reporting; QA suite files for US-E13-10 live in tests/unit/qa/e15 (vitest only includes qa/e13-email, e14, e15, ui-refresh).
+**Useful commands:** release build needs JDK 21 (JAVA_HOME), the two function URLs and VITE_GOOGLE_WEB_CLIENT_ID (public id from android/app/google-services.json) set before `npm run cap:sync`, then `gradlew assembleRelease` (android/keystore.properties is git-ignored, PO-owned). Stop servers on 5173/8787/4173/8788 before the gate. Notes: `docs/dev/android-build.md`.
 
 > ⚠️ **WARNING for parallel agents (2026-11-12).** Local `main` in `C:ProjectsBentoMinder` has an unpushed commit `c2e16f9` whose `src/ui/calendar/CalendarGrid.tsx` is **truncated** (the file ends mid-tag after `<CellName … />`), so that checkout does not build. It also swept in an unrelated tile-fix edit to `global.css` / `family.css`. Do not push that `main` as is: finish the tap-shake work, restore the end of `DayCell`, run `tsc` and the gate first. The uniform-row and stable-app-bar fix is on branch `fix/uniform-tiles-stable-appbar` (PR to `main`): rows no longer use `.is-compact`, so rebase any calendar.css / CalendarGrid.tsx edits onto it and expect small conflicts there.
 
